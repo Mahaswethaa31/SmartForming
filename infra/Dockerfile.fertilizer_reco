@@ -1,0 +1,27 @@
+FROM python:3.9-slim
+
+WORKDIR /app
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    gcc \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy requirements
+COPY ml_services/fertilizer_reco/requirements.txt .
+
+# Install Python dependencies
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy application code
+COPY ml_services/fertilizer_reco/ .
+
+# Create models directory
+RUN mkdir -p models
+
+# Expose port
+EXPOSE 8002
+
+# Start service
+CMD ["python", "app.py"]
+
